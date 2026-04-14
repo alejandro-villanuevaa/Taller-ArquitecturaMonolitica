@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Taller Monolito — Ingeniería de Software II</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --surface2: #181820;
+    --border: #2a2a38;
+    --accent: #6c63ff;
+    --accent2: #ff6584;
+    --accent3: #43e97b;
+    --accent4: #f7971e;
+    --text: #e8e8f0;
+    --muted: #6b6b80;
+    --mono: 'Space Mono', monospace;
+    --sans: 'Syne', sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── GRID BACKGROUND ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(108,99,255,.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(108,99,255,.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container { max-width: 1300px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 1; }
+
+  /* ── HEADER ── */
+  header {
+    padding: 48px 0 32px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 40px;
+  }
+
+  .header-tag {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  h1 {
+    font-size: clamp(28px, 5vw, 52px);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -1px;
+  }
+
+  h1 span { color: var(--accent); }
+
+  .header-sub {
+    margin-top: 10px;
+    color: var(--muted);
+    font-size: 15px;
+    font-family: var(--mono);
+  }
+
+  /* ── TABS ── */
+  .tabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 32px;
+    background: var(--surface);
+    padding: 4px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    width: fit-content;
+  }
+
+  .tab {
+    padding: 10px 24px;
+    border-radius: 8px;
+    font-family: var(--mono);
+    font-size: 13px;
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    transition: all .2s;
+    letter-spacing: .5px;
+  }
+
+  .tab.active {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  .tab:hover:not(.active) { color: var(--text); background: var(--surface2); }
+
+  /* ── PANELS ── */
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    margin-bottom: 24px;
+    transition: border-color .2s;
+  }
+
+  .card:hover { border-color: var(--accent); }
+
+  .card-title {
+    font-size: 13px;
+    font-family: var(--mono);
+    color: var(--accent);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .card-title::before {
+    content: '';
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    display: inline-block;
+  }
+
+  /* ── GRID ── */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+
+  @media (max-width: 900px) {
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  }
+
+  /* ── CODE BLOCK ── */
+  pre {
+    background: #0d0d14;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1.8;
+    overflow-x: auto;
+    color: #c8c8e0;
+    position: relative;
+  }
+
+  .kw  { color: #c084fc; }
+  .fn  { color: #60a5fa; }
+  .st  { color: #34d399; }
+  .cm  { color: #4b5563; font-style: italic; }
+  .nm  { color: #f59e0b; }
+  .bad { background: rgba(255,100,100,.12); border-left: 3px solid #f87171; padding-left: 8px; display: block; margin: 0 -20px; padding-right: 20px; }
+  .good{ background: rgba(67,233,123,.08); border-left: 3px solid var(--accent3); padding-left: 8px; display: block; margin: 0 -20px; padding-right: 20px; }
+
+  /* ── BADGE ── */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .badge-red    { background: rgba(248,113,113,.15); color: #f87171; border: 1px solid rgba(248,113,113,.3); }
+  .badge-green  { background: rgba(67,233,123,.12); color: var(--accent3); border: 1px solid rgba(67,233,123,.3); }
+  .badge-purple { background: rgba(108,99,255,.15); color: #a78bfa; border: 1px solid rgba(108,99,255,.3); }
+  .badge-orange { background: rgba(247,151,30,.12); color: var(--accent4); border: 1px solid rgba(247,151,30,.3); }
+
+  /* ── COMPARISON TABLE ── */
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+
+  th {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 12px 16px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+
+  td {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+    vertical-align: top;
+  }
+
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(108,99,255,.04); }
+
+  td:first-child { color: var(--muted); font-family: var(--mono); font-size: 12px; }
+
+  /* ── DIAGRAM ── */
+  .diagram {
+    background: #0d0d14;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 32px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+  }
+
+  .d-box {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    border-radius: 10px;
+    font-family: var(--mono);
+    font-size: 13px;
+    padding: 14px 24px;
+    font-weight: 700;
+    letter-spacing: .5px;
+    min-width: 160px;
+  }
+
+  .d-arrow {
+    font-size: 22px;
+    color: var(--muted);
+    line-height: 1;
+    margin: 4px 0;
+  }
+
+  .d-row {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .d-connector {
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 4px 12px;
+    background: var(--surface);
+    border: 1px dashed var(--border);
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  /* ── SIMULATOR ── */
+  .sim-form { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; align-items: flex-end; }
+
+  .form-group { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 140px; }
+
+  label {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  input, select {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 13px;
+    padding: 10px 14px;
+    outline: none;
+    transition: border-color .2s;
+  }
+
+  input:focus, select:focus { border-color: var(--accent); }
+
+  .btn {
+    padding: 11px 22px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .5px;
+    transition: all .2s;
+    white-space: nowrap;
+    height: fit-content;
+    align-self: flex-end;
+  }
+
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: #8075ff; transform: translateY(-1px); }
+  .btn-danger  { background: rgba(248,113,113,.15); color: #f87171; border: 1px solid rgba(248,113,113,.3); }
+  .btn-danger:hover { background: rgba(248,113,113,.25); }
+  .btn-success { background: rgba(67,233,123,.12); color: var(--accent3); border: 1px solid rgba(67,233,123,.3); }
+  .btn-success:hover { background: rgba(67,233,123,.2); }
+
+  /* ── LOG ── */
+  .log {
+    background: #0d0d14;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    font-family: var(--mono);
+    font-size: 12px;
+    max-height: 280px;
+    overflow-y: auto;
+    line-height: 1.9;
+  }
+
+  .log-entry { display: flex; gap: 12px; align-items: flex-start; }
+  .log-time  { color: var(--muted); min-width: 80px; font-size: 11px; }
+  .log-tag   { min-width: 80px; }
+  .log-msg   { color: var(--text); }
+  .tag-ok    { color: var(--accent3); }
+  .tag-err   { color: #f87171; }
+  .tag-info  { color: #60a5fa; }
+
+  /* ── STATS ── */
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 28px; }
+
+  @media (max-width: 700px) { .stats { grid-template-columns: 1fr 1fr; } }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+  }
+
+  .stat-value {
+    font-size: 36px;
+    font-weight: 800;
+    font-family: var(--sans);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .stat-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  /* ── DATA TABLE ── */
+  .data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .data-table th {
+    background: var(--surface2);
+    padding: 10px 14px;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  .data-table td {
+    padding: 12px 14px;
+    border-bottom: 1px solid rgba(255,255,255,.04);
+    font-family: var(--mono);
+    font-size: 12px;
+  }
+  .data-table tr:hover td { background: rgba(108,99,255,.04); }
+
+  /* ── SECTION TITLE ── */
+  .section-title {
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .section-title span {
+    font-size: 13px;
+    font-family: var(--mono);
+    color: var(--muted);
+    font-weight: 400;
+  }
+
+  /* ── CALLOUT ── */
+  .callout {
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin: 16px 0;
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    font-size: 14px;
+    line-height: 1.7;
+  }
+
+  .callout-icon { font-size: 20px; flex-shrink: 0; }
+  .callout-red  { background: rgba(248,113,113,.08); border: 1px solid rgba(248,113,113,.2); }
+  .callout-green{ background: rgba(67,233,123,.06); border: 1px solid rgba(67,233,123,.2); }
+  .callout-blue { background: rgba(96,165,250,.07); border: 1px solid rgba(96,165,250,.2); }
+
+  /* ── TRADE-OFF ── */
+  .tradeoff-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 700px) { .tradeoff-grid { grid-template-columns: 1fr; } }
+
+  .tradeoff-item {
+    background: var(--surface2);
+    border-radius: 10px;
+    padding: 18px;
+    border-left: 3px solid var(--accent);
+  }
+
+  .tradeoff-item h4 { font-size: 14px; font-weight: 700; margin-bottom: 8px; }
+  .tradeoff-item p  { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--surface); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  /* ── ANSWER BOX ── */
+  .answer-box {
+    background: linear-gradient(135deg, rgba(108,99,255,.12), rgba(67,233,123,.06));
+    border: 1px solid rgba(108,99,255,.4);
+    border-radius: 16px;
+    padding: 28px;
+    margin-top: 24px;
+  }
+
+  .answer-box h3 {
+    font-size: 16px;
+    color: var(--accent);
+    font-family: var(--mono);
+    margin-bottom: 14px;
+    letter-spacing: 1px;
+  }
+
+  .answer-box p { font-size: 14px; line-height: 1.8; color: var(--text); }
+  .answer-box strong { color: var(--accent3); }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- HEADER -->
+  <header>
+    <div class="header-tag">// Ingeniería de Software II — Taller Arquitectura</div>
+    <h1>Monolito <span>Modular</span></h1>
+    <div class="header-sub">del caos al orden — sin microservicios</div>
+  </header>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab active" onclick="showPanel('overview')">Overview</button>
+    <button class="tab" onclick="showPanel('v1')">V1 — Acoplado</button>
+    <button class="tab" onclick="showPanel('v2')">V2 — Modular</button>
+    <button class="tab" onclick="showPanel('sim')">Simulador</button>
+    <button class="tab" onclick="showPanel('analisis')">Análisis</button>
+  </div>
+
+  <!-- ═══════════════ OVERVIEW ═══════════════ -->
+  <div id="panel-overview" class="panel active">
+
+    <div class="grid-2">
+      <div>
+        <div class="section-title">Objetivo del taller <span>// qué construimos</span></div>
+        <div class="card">
+          <p style="font-size:15px; line-height:1.8; color:#b0b0c8; margin-bottom:16px;">
+            Construir el mismo sistema de gestión de <strong style="color:var(--text)">Usuarios → Pedidos → Pagos</strong>
+            en dos versiones arquitectónicas distintas para comparar el impacto real en
+            mantenibilidad, testabilidad y riesgo.
+          </p>
+          <div style="display:flex; gap:10px; flex-wrap:wrap">
+            <span class="badge badge-red">⚡ V1: Todo en un archivo</span>
+            <span class="badge badge-green">✦ V2: Módulos separados</span>
+            <span class="badge badge-purple">⬡ Protocolos como contratos</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Estructura de archivos</div>
+          <pre style="font-size:11.5px;">taller_monolito/
+<span style="color:#60a5fa">├── v1_acoplado/</span>
+│   └── <span class="nm">main.py</span>              <span class="cm"># todo en un solo archivo</span>
+<span style="color:var(--accent3)">├── v2_modular/</span>
+│   ├── <span class="nm">app.py</span>               <span class="cm"># composición root</span>
+│   ├── usuarios/
+│   │   └── <span class="nm">modulo.py</span>        <span class="cm"># ctrl + svc + repo</span>
+│   ├── pedidos/
+│   │   └── <span class="nm">modulo.py</span>        <span class="cm"># ctrl + svc + repo</span>
+│   └── pagos/
+│       └── <span class="nm">modulo.py</span>        <span class="cm"># ctrl + svc + repo</span>
+├── docs/
+│   └── <span class="nm">documento_tecnico.md</span>
+├── web_ui/
+│   └── <span class="nm">index.html</span>           <span class="cm"># esta interfaz</span>
+└── <span class="nm">README.md</span></pre>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-title">Comparativa rápida <span>// de un vistazo</span></div>
+        <div class="card" style="padding:0; overflow:hidden;">
+          <table>
+            <thead>
+              <tr>
+                <th>Aspecto</th>
+                <th>V1 Acoplado</th>
+                <th>V2 Modular</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Archivos</td>
+                <td><span class="badge badge-red">1 archivo</span></td>
+                <td><span class="badge badge-green">6 archivos</span></td>
+              </tr>
+              <tr>
+                <td>Capas</td>
+                <td><span class="badge badge-red">Ninguna</span></td>
+                <td><span class="badge badge-green">Ctrl / Svc / Repo</span></td>
+              </tr>
+              <tr>
+                <td>Acceso entre módulos</td>
+                <td><span class="badge badge-red">Directo (vars)</span></td>
+                <td><span class="badge badge-green">Por interfaces</span></td>
+              </tr>
+              <tr>
+                <td>Tests aislados</td>
+                <td><span class="badge badge-red">Imposible</span></td>
+                <td><span class="badge badge-green">Posible</span></td>
+              </tr>
+              <tr>
+                <td>Cambiar proveedor de pagos</td>
+                <td><span class="badge badge-red">Todo main.py</span></td>
+                <td><span class="badge badge-green">Solo pagos/modulo</span></td>
+              </tr>
+              <tr>
+                <td>Inyección de dependencias</td>
+                <td><span class="badge badge-red">No</span></td>
+                <td><span class="badge badge-green">Sí</span></td>
+              </tr>
+              <tr>
+                <td>Datos encapsulados</td>
+                <td><span class="badge badge-red">Variables globales</span></td>
+                <td><span class="badge badge-green">Repositorios privados</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Diagrama de flujo -->
+    <div class="card">
+      <div class="card-title">Flujo del sistema</div>
+      <div class="grid-2">
+        <div>
+          <div style="text-align:center; font-family:var(--mono); font-size:11px; color:#f87171; letter-spacing:2px; margin-bottom:12px;">V1 — ACOPLADO</div>
+          <div class="diagram">
+            <div class="d-box" style="background:rgba(248,113,113,.12); border:1px solid rgba(248,113,113,.3); color:#f87171;">main.py</div>
+            <div style="font-family:var(--mono);font-size:11px;color:var(--muted);margin:8px 0;text-align:center;">acceso directo a variables globales</div>
+            <div class="d-row">
+              <div class="d-box" style="background:rgba(248,113,113,.08); border:1px dashed rgba(248,113,113,.3); color:#f87171;font-size:11px;">usuarios_db</div>
+              <div class="d-box" style="background:rgba(248,113,113,.08); border:1px dashed rgba(248,113,113,.3); color:#f87171;font-size:11px;">pedidos_db</div>
+              <div class="d-box" style="background:rgba(248,113,113,.08); border:1px dashed rgba(248,113,113,.3); color:#f87171;font-size:11px;">pagos_db</div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div style="text-align:center; font-family:var(--mono); font-size:11px; color:var(--accent3); letter-spacing:2px; margin-bottom:12px;">V2 — MODULAR</div>
+          <div class="diagram">
+            <div class="d-box" style="background:rgba(108,99,255,.12); border:1px solid rgba(108,99,255,.3); color:#a78bfa;">app.py (composición root)</div>
+            <div class="d-arrow">↓</div>
+            <div class="d-row">
+              <div style="display:flex; flex-direction:column; align-items:center; gap:4px;">
+                <div class="d-box" style="background:rgba(96,165,250,.1); border:1px solid rgba(96,165,250,.3); color:#60a5fa; font-size:11px;">usuarios/</div>
+                <div style="font-size:10px;color:var(--muted);font-family:var(--mono)">ctrl→svc→repo</div>
+              </div>
+              <div style="display:flex; flex-direction:column; align-items:center; gap:4px;">
+                <div class="d-box" style="background:rgba(247,151,30,.1); border:1px solid rgba(247,151,30,.3); color:var(--accent4); font-size:11px;">pedidos/</div>
+                <div style="font-size:10px;color:var(--muted);font-family:var(--mono)">ctrl→svc→repo</div>
+              </div>
+              <div style="display:flex; flex-direction:column; align-items:center; gap:4px;">
+                <div class="d-box" style="background:rgba(67,233,123,.08); border:1px solid rgba(67,233,123,.3); color:var(--accent3); font-size:11px;">pagos/</div>
+                <div style="font-size:10px;color:var(--muted);font-family:var(--mono)">ctrl→svc→repo</div>
+              </div>
+            </div>
+            <div style="font-family:var(--mono);font-size:10px;color:var(--muted);margin-top:10px;text-align:center;">comunican por Protocol (interfaces)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ═══════════════ V1 ═══════════════ -->
+  <div id="panel-v1" class="panel">
+
+    <div class="section-title">Versión 1 — Monolito Acoplado <span>// el código "que funciona pero..."</span></div>
+
+    <div class="callout callout-red">
+      <div class="callout-icon">⚠️</div>
+      <div>Todo el sistema en <strong>un solo archivo</strong>. Los módulos se comunican accediendo directamente
+      a variables globales compartidas (<code>usuarios_db</code>, <code>pedidos_db</code>, <code>pagos_db</code>).
+      Funciona, pero cualquier cambio puede romper cualquier parte del sistema.</div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Problema 1 — Acoplamiento a datos ajenos</div>
+        <pre><span class="bad"><span class="cm"># pedidos accede directamente a usuarios_db</span></span>
+<span class="kw">def</span> <span class="fn">crear_pedido</span>(usuario_id, productos, total):
+<span class="bad">    <span class="kw">if</span> usuario_id <span class="kw">not in</span> usuarios_db:  <span class="cm"># ← BAD</span></span>
+<span class="bad">        <span class="kw">return</span> <span class="nm">None</span></span>
+<span class="bad">    <span class="kw">if not</span> usuarios_db[usuario_id][<span class="st">"activo"</span>]:  <span class="cm"># ← BAD</span></span>
+        ...</pre>
+        <div class="callout callout-red" style="margin-top:12px">
+          <div class="callout-icon">🔴</div>
+          <div>Si cambia la estructura de <code>usuarios_db</code>, rompe <code>crear_pedido</code>.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Problema 2 — Lógica de pago incrustada en pedidos</div>
+        <pre><span class="kw">def</span> <span class="fn">confirmar_pedido</span>(pedido_id):
+    <span class="cm"># valida pedido...</span>
+<span class="bad">    <span class="cm"># dispara pago directamente (acoplamiento rígido)</span></span>
+<span class="bad">    pago_ok = <span class="fn">procesar_pago</span>(</span>
+<span class="bad">        pedido_id,</span>
+<span class="bad">        pedidos_db[pedido_id][<span class="st">"total"</span>]</span>
+<span class="bad">    )  <span class="cm"># ← BAD: llama función del mismo archivo</span></span>
+    ...</pre>
+        <div class="callout callout-red" style="margin-top:12px">
+          <div class="callout-icon">🔴</div>
+          <div>No se puede cambiar la pasarela de pago sin modificar la lógica de pedidos.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Problema 3 — Variables globales sin encapsulamiento</div>
+        <pre><span class="cm"># al inicio del archivo — accesibles en todo lado</span>
+<span class="bad">usuarios_db = {}  <span class="cm"># cualquier función puede escribir aquí</span></span>
+<span class="bad">pedidos_db  = {}  <span class="cm"># sin control de acceso</span></span>
+<span class="bad">pagos_db    = {}  <span class="cm"># sin validaciones al escribir</span></span>
+
+<span class="cm"># pagos consulta pedidos directamente</span>
+<span class="kw">def</span> <span class="fn">procesar_pago</span>(pedido_id, monto):
+<span class="bad">    <span class="kw">if</span> pedido_id <span class="kw">not in</span> pedidos_db:  <span class="cm"># ← BAD</span></span>
+        ...</pre>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Impacto de un cambio</div>
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <div style="display:flex; align-items:center; gap:12px; padding:12px; background:var(--surface2); border-radius:8px;">
+            <span class="badge badge-orange">Cambio</span>
+            <span style="font-size:13px; flex:1">Nuevo proveedor de pagos</span>
+            <span class="badge badge-red">main.py completo</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:12px; padding:12px; background:var(--surface2); border-radius:8px;">
+            <span class="badge badge-orange">Cambio</span>
+            <span style="font-size:13px; flex:1">Agregar campo a Usuario</span>
+            <span class="badge badge-red">main.py completo</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:12px; padding:12px; background:var(--surface2); border-radius:8px;">
+            <span class="badge badge-orange">Cambio</span>
+            <span style="font-size:13px; flex:1">Usar base de datos real</span>
+            <span class="badge badge-red">main.py completo</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:12px; padding:12px; background:var(--surface2); border-radius:8px;">
+            <span class="badge badge-orange">Cambio</span>
+            <span style="font-size:13px; flex:1">Test unitario de pagos</span>
+            <span class="badge badge-red">Requiere todo el estado global</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ═══════════════ V2 ═══════════════ -->
+  <div id="panel-v2" class="panel">
+
+    <div class="section-title">Versión 2 — Monolito Modular <span>// el mismo sistema, rediseñado</span></div>
+
+    <div class="callout callout-green">
+      <div class="callout-icon">✅</div>
+      <div>Los tres módulos (usuarios, pedidos, pagos) están completamente separados. Se comunican
+      únicamente a través de <strong>protocolos explícitos</strong>. La composición ocurre en
+      <code>app.py</code> (composición root), el único lugar donde los módulos se conocen entre sí.</div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Protocolos — contratos entre módulos</div>
+        <pre><span class="cm"># En pedidos/modulo.py — NO importa otras clases</span>
+<span class="kw">from</span> typing <span class="kw">import</span> Protocol
+
+<span class="good"><span class="kw">class</span> <span class="fn">IUsuarioServicio</span>(Protocol):</span>
+<span class="good">    <span class="kw">def</span> <span class="fn">usuario_valido</span>(<span class="nm">self</span>, uid: <span class="fn">str</span>) -> <span class="fn">bool</span>: ...</span>
+
+<span class="good"><span class="kw">class</span> <span class="fn">IPagoServicio</span>(Protocol):</span>
+<span class="good">    <span class="kw">def</span> <span class="fn">procesar_pago</span>(<span class="nm">self</span>, pedido_id: <span class="fn">str</span>,</span>
+<span class="good">                      monto: <span class="fn">float</span>) -> <span class="fn">dict</span>: ...</span></pre>
+        <div class="callout callout-green" style="margin-top:12px">
+          <div class="callout-icon">🟢</div>
+          <div><code>PedidoServicio</code> depende del <strong>contrato</strong>, no de la implementación. Reemplazable sin tocar Pedidos.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Inyección de dependencias</div>
+        <pre><span class="cm"># pedidos/modulo.py — recibe interfaces, no clases</span>
+<span class="kw">class</span> <span class="fn">PedidoServicio</span>:
+    <span class="kw">def</span> <span class="fn">__init__</span>(<span class="nm">self</span>,
+<span class="good">        repositorio: PedidoRepositorio,</span>
+<span class="good">        usuario_svc: IUsuarioServicio,  <span class="cm"># protocolo</span></span>
+<span class="good">        pago_svc:    IPagoServicio,     <span class="cm"># protocolo</span></span>
+    ): ...
+
+<span class="cm"># app.py — composición root</span>
+<span class="good">usuarios = UsuarioControlador()</span>
+<span class="good">pagos    = PagoControlador()</span>
+<span class="good">pedidos  = PedidoControlador(</span>
+<span class="good">    usuario_ctrl=usuarios, pago_ctrl=pagos</span>
+<span class="good">)</span></pre>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Capas internas de cada módulo</div>
+        <pre><span class="cm"># Cada módulo repite la misma estructura</span>
+
+<span class="kw">class</span> <span class="fn">UsuarioRepositorio</span>:
+    <span class="cm"># acceso a datos — solo esta clase toca _store</span>
+    <span class="kw">def</span> <span class="fn">guardar</span>, <span class="fn">buscar_por_id</span>, <span class="fn">todos</span>...
+
+<span class="kw">class</span> <span class="fn">UsuarioServicio</span>:
+    <span class="cm"># lógica de negocio pura — sin IO directo</span>
+    <span class="kw">def</span> <span class="fn">registrar</span>, <span class="fn">obtener</span>, <span class="fn">existe_y_activo</span>...
+
+<span class="kw">class</span> <span class="fn">UsuarioControlador</span>:
+    <span class="cm"># API pública del módulo hacia el exterior</span>
+    <span class="kw">def</span> <span class="fn">registrar_usuario</span>, <span class="fn">usuario_valido</span>...</pre>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Impacto del mismo cambio</div>
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <div style="display:flex; align-items:center; gap:12px; padding:12px; background:var(--surface2); border-radius:8px;">
+            <span class="badge badge-orange">Cambio</span>
+            <span style="font-size:13px; flex:1">Nuevo proveedor de pagos</span>
+            <span class="badge badge-green">Solo pagos/modulo.py</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:12px; padding:12px; background:var(--surface2); border-radius:8px;">
+            <span class="badge badge-orange">Cambio</span>
+            <span style="font-size:13px; flex:1">Agregar campo a Usuario</span>
+            <span class="badge badge-green">Solo usuarios/modulo.py</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:12px; padding:12px; background:var(--surface2); border-radius:8px;">
+            <span class="badge badge-orange">Cambio</span>
+            <span style="font-size:13px; flex:1">Usar base de datos real</span>
+            <span class="badge badge-green">Solo el Repositorio de cada módulo</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:12px; padding:12px; background:var(--surface2); border-radius:8px;">
+            <span class="badge badge-orange">Cambio</span>
+            <span style="font-size:13px; flex:1">Test unitario de pagos</span>
+            <span class="badge badge-green">Instanciar solo PagoServicio</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ═══════════════ SIMULADOR ═══════════════ -->
+  <div id="panel-sim" class="panel">
+
+    <div class="section-title">Simulador interactivo <span>// prueba el sistema V2</span></div>
+
+    <div class="stats">
+      <div class="stat-card">
+        <div class="stat-value" id="cnt-users" style="color:#60a5fa">0</div>
+        <div class="stat-label">Usuarios</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="cnt-orders" style="color:var(--accent4)">0</div>
+        <div class="stat-label">Pedidos</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="cnt-ok" style="color:var(--accent3)">0</div>
+        <div class="stat-label">Pagos OK</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="cnt-fail" style="color:#f87171">0</div>
+        <div class="stat-label">Rechazados</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <!-- USUARIOS -->
+      <div class="card">
+        <div class="card-title">Registrar usuario</div>
+        <div class="sim-form">
+          <div class="form-group">
+            <label>Nombre</label>
+            <input id="inp-nombre" type="text" placeholder="Ana García">
+          </div>
+          <div class="form-group">
+            <label>Email</label>
+            <input id="inp-email" type="text" placeholder="ana@email.com">
+          </div>
+          <button class="btn btn-primary" onclick="simRegistrar()">Registrar</button>
+        </div>
+        <div id="tbl-users-wrap">
+          <table class="data-table" id="tbl-users">
+            <thead><tr><th>ID</th><th>Nombre</th><th>Email</th><th>Estado</th></tr></thead>
+            <tbody id="tbody-users"><tr><td colspan="4" style="color:var(--muted);text-align:center">Sin usuarios</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- PEDIDOS -->
+      <div class="card">
+        <div class="card-title">Crear pedido</div>
+        <div class="sim-form">
+          <div class="form-group">
+            <label>Usuario</label>
+            <select id="sel-usuario"><option value="">— Seleccionar —</option></select>
+          </div>
+          <div class="form-group">
+            <label>Productos</label>
+            <input id="inp-productos" type="text" placeholder="Laptop, Mouse">
+          </div>
+          <div class="form-group" style="max-width:110px">
+            <label>Total $</label>
+            <input id="inp-total" type="number" placeholder="800">
+          </div>
+          <button class="btn btn-primary" onclick="simCrearPedido()">Crear</button>
+        </div>
+        <table class="data-table">
+          <thead><tr><th>ID</th><th>Usuario</th><th>Total</th><th>Estado</th><th></th></tr></thead>
+          <tbody id="tbody-pedidos"><tr><td colspan="5" style="color:var(--muted);text-align:center">Sin pedidos</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- PAGOS -->
+    <div class="card">
+      <div class="card-title">Historial de pagos</div>
+      <table class="data-table">
+        <thead><tr><th>Pago ID</th><th>Pedido ID</th><th>Monto</th><th>Estado</th><th>Procesado</th></tr></thead>
+        <tbody id="tbody-pagos"><tr><td colspan="5" style="color:var(--muted);text-align:center">Sin pagos</td></tr></tbody>
+      </table>
+    </div>
+
+    <!-- LOG -->
+    <div class="card">
+      <div class="card-title">Log del sistema</div>
+      <div class="log" id="sim-log">
+        <div class="log-entry">
+          <span class="log-time">--:--:--</span>
+          <span class="log-tag tag-info">[INFO]</span>
+          <span class="log-msg">Sistema listo. Regla: pagos > $1000 son rechazados automáticamente.</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ═══════════════ ANÁLISIS ═══════════════ -->
+  <div id="panel-analisis" class="panel">
+
+    <div class="section-title">Análisis técnico <span>// problemas, mejoras y trade-offs</span></div>
+
+    <div class="grid-2">
+      <div>
+        <div class="card">
+          <div class="card-title">Problemas en V1</div>
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <div class="callout callout-red" style="margin:0">
+              <div class="callout-icon">🔴</div>
+              <div><strong>Acoplamiento alto</strong>: pedidos accede a <code>usuarios_db</code> y llama a <code>procesar_pago</code> directamente. Un cambio en cualquier parte puede romper todo.</div>
+            </div>
+            <div class="callout callout-red" style="margin:0">
+              <div class="callout-icon">🔴</div>
+              <div><strong>Sin separación de responsabilidades</strong>: <code>confirmar_pedido</code> valida, persiste y paga en la misma función.</div>
+            </div>
+            <div class="callout callout-red" style="margin:0">
+              <div class="callout-icon">🔴</div>
+              <div><strong>Variables globales mutables</strong>: cualquier función puede corromper el estado de cualquier dominio.</div>
+            </div>
+            <div class="callout callout-red" style="margin:0">
+              <div class="callout-icon">🔴</div>
+              <div><strong>No testeable</strong>: probar pagos requiere instanciar usuarios y pedidos previamente.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <div class="card-title">Mejoras en V2</div>
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <div class="callout callout-green" style="margin:0">
+              <div class="callout-icon">🟢</div>
+              <div><strong>DIP aplicado</strong>: <code>PedidoServicio</code> depende de <code>IUsuarioServicio</code> e <code>IPagoServicio</code>, no de clases concretas.</div>
+            </div>
+            <div class="callout callout-green" style="margin:0">
+              <div class="callout-icon">🟢</div>
+              <div><strong>SRP por capa</strong>: Repositorio solo persiste, Servicio solo decide, Controlador solo expone.</div>
+            </div>
+            <div class="callout callout-green" style="margin:0">
+              <div class="callout-icon">🟢</div>
+              <div><strong>Datos encapsulados</strong>: cada módulo posee su propio repositorio. Nadie escribe en datos ajenos.</div>
+            </div>
+            <div class="callout callout-green" style="margin:0">
+              <div class="callout-icon">🟢</div>
+              <div><strong>Testeable de forma aislada</strong>: se puede instanciar <code>PagoServicio</code> con un mock sin levantar el sistema completo.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Trade-offs introducidos</div>
+      <div class="tradeoff-grid">
+        <div class="tradeoff-item">
+          <h4>➕ Mayor cantidad de archivos</h4>
+          <p>V2 tiene ~5× más código estructural. Para un sistema pequeño puede sentirse
+          como sobrediseño. El beneficio real llega cuando el sistema crece.</p>
+        </div>
+        <div class="tradeoff-item">
+          <h4>➕ Curva de aprendizaje</h4>
+          <p>Los <code>Protocol</code>, la inyección de dependencias y la composición root
+          requieren mayor familiaridad con principios SOLID que un archivo procedural.</p>
+        </div>
+        <div class="tradeoff-item">
+          <h4>➕ Depuración con indirección</h4>
+          <p>Rastrear el flujo de ejecución requiere conocer el grafo de dependencias
+          definido en <code>app.py</code>. No es complejo, pero sí diferente.</p>
+        </div>
+        <div class="tradeoff-item">
+          <h4>➕ Sin bus de eventos</h4>
+          <p>Los módulos aún se comunican síncronamente. Un monolito modular más maduro
+          usaría un bus interno para desacoplar aún más los dominios.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="answer-box">
+      <h3>// PREGUNTA OBLIGATORIA</h3>
+      <p style="color:var(--muted); font-family:var(--mono); font-size:13px; margin-bottom:12px;">¿Su solución realmente reduce el acoplamiento o solo reorganiza el código?</p>
+      <p>
+        <strong>Sí reduce el acoplamiento</strong>, y hay evidencia técnica verificable.
+        Primero: los protocolos <code>IUsuarioServicio</code> e <code>IPagoServicio</code> permiten
+        reemplazar cualquier implementación sin modificar <code>PedidoServicio</code> — esto es
+        sustituibilidad real, no reorganización cosmética. Segundo: los datos de cada módulo
+        están <strong>completamente encapsulados</strong> en sus propios repositorios; en V1
+        cualquier función podía corromper cualquier diccionario global.
+        Tercero: es posible instanciar y testear <code>PagoServicio</code> con un mock de pedidos
+        sin levantar usuarios ni pedidos reales.
+        <br><br>
+        La reorganización del código es la <strong>consecuencia visible</strong> de aplicar
+        Inversión de Dependencias, Responsabilidad Única y encapsulamiento.
+        El acoplamiento reducido es el <strong>efecto real y medible</strong>.
+      </p>
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+// ─── Estado del simulador ───────────────────────────
+const state = {
+  usuarios: {},
+  pedidos:  {},
+  pagos:    {}
+};
+
+let uidSeq = 1, pidSeq = 1, paySeq = 1;
+
+// ─── Utilidades ──────────────────────────────────────
+function ts() {
+  return new Date().toLocaleTimeString('es', {hour12:false});
+}
+
+function log(tag, cls, msg) {
+  const el = document.getElementById('sim-log');
+  const entry = `<div class="log-entry">
+    <span class="log-time">${ts()}</span>
+    <span class="log-tag ${cls}">[${tag}]</span>
+    <span class="log-msg">${msg}</span>
+  </div>`;
+  el.insertAdjacentHTML('beforeend', entry);
+  el.scrollTop = el.scrollHeight;
+}
+
+function uid()  { return 'U' + String(uidSeq++).padStart(3,'0'); }
+function pid()  { return 'P' + String(pidSeq++).padStart(3,'0'); }
+function payid(){ return 'PAY' + String(paySeq++).padStart(3,'0'); }
+
+function updateStats() {
+  document.getElementById('cnt-users').textContent  = Object.keys(state.usuarios).length;
+  document.getElementById('cnt-orders').textContent = Object.keys(state.pedidos).length;
+  const pagos = Object.values(state.pagos);
+  document.getElementById('cnt-ok').textContent   = pagos.filter(p=>p.estado==='aprobado').length;
+  document.getElementById('cnt-fail').textContent = pagos.filter(p=>p.estado==='rechazado').length;
+}
+
+// ─── Módulo Usuarios ─────────────────────────────────
+function usuarioValido(id) {
+  return state.usuarios[id] && state.usuarios[id].activo;
+}
+
+function simRegistrar() {
+  const nombre = document.getElementById('inp-nombre').value.trim();
+  const email  = document.getElementById('inp-email').value.trim();
+  if (!nombre || !email) { log('ERROR','tag-err','Nombre y email son obligatorios.'); return; }
+  if (Object.values(state.usuarios).find(u=>u.email===email)) {
+    log('USUARIO','tag-err',`Email '${email}' ya registrado.`); return;
+  }
+  const id = uid();
+  state.usuarios[id] = { id, nombre, email, activo: true };
+  log('USUARIO','tag-ok', `Registrado: ${nombre} (${id})`);
+  renderUsers(); updateStats();
+  document.getElementById('inp-nombre').value = '';
+  document.getElementById('inp-email').value  = '';
+}
+
+function renderUsers() {
+  const tbody = document.getElementById('tbody-users');
+  const sel   = document.getElementById('sel-usuario');
+  const users = Object.values(state.usuarios);
+  if (!users.length) {
+    tbody.innerHTML = '<tr><td colspan="4" style="color:var(--muted);text-align:center">Sin usuarios</td></tr>';
+    sel.innerHTML = '<option value="">— Seleccionar —</option>';
+    return;
+  }
+  tbody.innerHTML = users.map(u => `<tr>
+    <td style="color:var(--accent)">${u.id}</td>
+    <td>${u.nombre}</td>
+    <td style="color:var(--muted)">${u.email}</td>
+    <td><span class="badge badge-green">activo</span></td>
+  </tr>`).join('');
+  sel.innerHTML = '<option value="">— Seleccionar —</option>' +
+    users.map(u=>`<option value="${u.id}">${u.nombre} (${u.id})</option>`).join('');
+}
+
+// ─── Módulo Pagos ─────────────────────────────────────
+function procesarPago(pedidoId, monto) {
+  const id = payid();
+  const aprobado = monto <= 1000;
+  state.pagos[id] = {
+    id, pedidoId, monto,
+    estado: aprobado ? 'aprobado' : 'rechazado',
+    ts: ts()
+  };
+  log('PAGO', aprobado ? 'tag-ok' : 'tag-err',
+    `${id} — pedido ${pedidoId} — $${monto} — ${aprobado ? 'APROBADO' : 'RECHAZADO'}`);
+  renderPagos(); updateStats();
+  return aprobado;
+}
+
+function renderPagos() {
+  const tbody = document.getElementById('tbody-pagos');
+  const pagos = Object.values(state.pagos);
+  if (!pagos.length) {
+    tbody.innerHTML = '<tr><td colspan="5" style="color:var(--muted);text-align:center">Sin pagos</td></tr>';
+    return;
+  }
+  tbody.innerHTML = pagos.slice().reverse().map(p => `<tr>
+    <td style="color:var(--accent)">${p.id}</td>
+    <td style="color:var(--accent4)">${p.pedidoId}</td>
+    <td>$${p.monto.toLocaleString()}</td>
+    <td><span class="badge ${p.estado==='aprobado'?'badge-green':'badge-red'}">${p.estado}</span></td>
+    <td style="color:var(--muted)">${p.ts}</td>
+  </tr>`).join('');
+}
+
+// ─── Módulo Pedidos ────────────────────────────────────
+function simCrearPedido() {
+  const usuarioId = document.getElementById('sel-usuario').value;
+  const prods     = document.getElementById('inp-productos').value.trim();
+  const total     = parseFloat(document.getElementById('inp-total').value);
+  if (!usuarioId) { log('ERROR','tag-err','Selecciona un usuario.'); return; }
+  if (!prods)     { log('ERROR','tag-err','Escribe al menos un producto.'); return; }
+  if (!total || total <= 0) { log('ERROR','tag-err','Total debe ser mayor a 0.'); return; }
+  // Valida a través de la interfaz del módulo de usuarios
+  if (!usuarioValido(usuarioId)) { log('ERROR','tag-err',`Usuario ${usuarioId} no válido.`); return; }
+  const id = pid();
+  state.pedidos[id] = { id, usuarioId, productos: prods, total, estado: 'pendiente' };
+  log('PEDIDO','tag-ok', `Creado: ${id} — ${prods} — $${total}`);
+  renderPedidos(); updateStats();
+  document.getElementById('inp-productos').value = '';
+  document.getElementById('inp-total').value = '';
+}
+
+function confirmarPedido(pedidoId) {
+  const pedido = state.pedidos[pedidoId];
+  if (!pedido || pedido.estado !== 'pendiente') return;
+  // Delega al módulo de pagos a través de su interfaz
+  const ok = procesarPago(pedidoId, pedido.total);
+  pedido.estado = ok ? 'confirmado' : 'fallido';
+  log('PEDIDO', ok ? 'tag-ok' : 'tag-err', `${pedidoId} → ${pedido.estado}`);
+  renderPedidos(); updateStats();
+}
+
+function cancelarPedido(pedidoId) {
+  const pedido = state.pedidos[pedidoId];
+  if (!pedido) return;
+  if (pedido.estado === 'confirmado') { log('ERROR','tag-err','No se puede cancelar un pedido confirmado.'); return; }
+  pedido.estado = 'cancelado';
+  log('PEDIDO','tag-info', `${pedidoId} cancelado.`);
+  renderPedidos(); updateStats();
+}
+
+function renderPedidos() {
+  const tbody = document.getElementById('tbody-pedidos');
+  const pedidos = Object.values(state.pedidos);
+  if (!pedidos.length) {
+    tbody.innerHTML = '<tr><td colspan="5" style="color:var(--muted);text-align:center">Sin pedidos</td></tr>';
+    return;
+  }
+  const badgeMap = {
+    pendiente:  'badge-orange',
+    confirmado: 'badge-green',
+    fallido:    'badge-red',
+    cancelado:  'badge-purple'
+  };
+  tbody.innerHTML = pedidos.slice().reverse().map(p => `<tr>
+    <td style="color:var(--accent4)">${p.id}</td>
+    <td style="color:var(--muted)">${p.usuarioId}</td>
+    <td>$${p.total.toLocaleString()}</td>
+    <td><span class="badge ${badgeMap[p.estado]||''}">${p.estado}</span></td>
+    <td style="display:flex;gap:6px;flex-wrap:wrap">
+      ${p.estado==='pendiente' ? `<button class="btn btn-success" style="padding:5px 12px;font-size:11px" onclick="confirmarPedido('${p.id}')">✓ Confirmar</button>` : ''}
+      ${p.estado==='pendiente' ? `<button class="btn btn-danger"  style="padding:5px 12px;font-size:11px" onclick="cancelarPedido('${p.id}')">✕ Cancelar</button>` : ''}
+    </td>
+  </tr>`).join('');
+}
+
+// ─── Tabs ──────────────────────────────────────────────
+function showPanel(name) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('panel-' + name).classList.add('active');
+  event.target.classList.add('active');
+}
+</script>
+
+</body>
+</html>
